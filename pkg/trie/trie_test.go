@@ -67,3 +67,18 @@ func TestSimpleRemove(t *testing.T) {
 
 	}
 }
+
+func TestRemoveLongerThanStored(t *testing.T) {
+	nt := NewTrie()
+
+	nt.Add("apple")
+	nt.Add("banana")
+
+	// "applesauce" was never added, removing it must not remove "apple"
+	nt.Remove("applesauce")
+
+	got := nt.PrefixMatch("app")
+	if len(got) != 1 || got[0] != "apple" {
+		t.Fatalf("removing a non-existent longer string changed the trie, PrefixMatch(\"app\") = %q", got)
+	}
+}

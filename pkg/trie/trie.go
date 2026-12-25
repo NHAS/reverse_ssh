@@ -113,7 +113,8 @@ func (t *Trie) Remove(s string) bool {
 	}
 
 	if len(t.children) == 0 {
-		return true
+		// s is longer than anything stored under this node, so it was never added
+		return false
 	}
 
 	if child, ok := t.children[s[0]]; ok && child.Remove(s[1:]) {
