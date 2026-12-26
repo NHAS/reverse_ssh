@@ -13,10 +13,17 @@ type websocketWrapper struct {
 	done    chan any
 }
 
+func (ww *websocketWrapper) notifyDone() {
+	select {
+	case ww.done <- true:
+	default:
+	}
+}
+
 func (ww *websocketWrapper) Read(b []byte) (n int, err error) {
 	n, err = ww.wsConn.Read(b)
 	if err != nil {
-		ww.done <- true
+		ww.notifyDone()
 	}
 	return n, err
 }
@@ -24,14 +31,14 @@ func (ww *websocketWrapper) Read(b []byte) (n int, err error) {
 func (ww *websocketWrapper) Write(b []byte) (n int, err error) {
 	n, err = ww.wsConn.Write(b)
 	if err != nil {
-		ww.done <- true
+		ww.notifyDone()
 	}
 	return
 }
 
 func (ww *websocketWrapper) Close() error {
 	err := ww.wsConn.Close()
-	ww.done <- true
+	ww.notifyDone()
 	return err
 }
 
