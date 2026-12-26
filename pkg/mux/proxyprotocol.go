@@ -73,6 +73,14 @@ func newProxyProtocolConn(conn net.Conn) (net.Conn, error) {
 		return conn, nil
 	}
 
+	if tcpAddr, ok := remoteAddr.(*net.TCPAddr); ok && tcpAddr.Port == 0 {
+		if peerAddr, ok := conn.RemoteAddr().(*net.TCPAddr); ok {
+			clone := *tcpAddr
+			clone.Port = peerAddr.Port
+			remoteAddr = &clone
+		}
+	}
+
 	return &proxyProtocolConn{
 		Conn:       conn,
 		remoteAddr: remoteAddr,

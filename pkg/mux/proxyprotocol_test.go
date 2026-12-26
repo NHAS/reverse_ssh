@@ -171,6 +171,19 @@ func TestProxyProtocolV1UnknownKeepsPeerAddress(t *testing.T) {
 	}
 }
 
+func TestProxyProtocolV2ZeroPortUsesPeerPort(t *testing.T) {
+	payload := []byte("SSH-2.0-test")
+	raw := newMemoryConn(proxyV2Header(proxyV2CommandProxy, (proxyV2FamilyInet<<4)|proxyV2TransportStream, proxyV2IPv4AddressData("203.0.113.7", 0)), payload)
+
+	conn, err := newProxyProtocolConn(raw)
+	if err != nil {
+		t.Fatalf("newProxyProtocolConn failed: %v", err)
+	}
+	if got, want := conn.RemoteAddr().String(), "203.0.113.7:12345"; got != want {
+		t.Fatalf("RemoteAddr() = %q, want %q", got, want)
+	}
+}
+
 func TestProxyProtocolMissingHeaderKeepsPeerAddressAndPayload(t *testing.T) {
 	payload := []byte("SSH-2.0-test")
 	raw := newMemoryConn(nil, payload)
