@@ -14,6 +14,7 @@
       - [`--tls`](#--tls)
       - [`--tlscert`](#--tlscert)
       - [`--tlskey`](#--tlskey)
+      - [`--proxy-protocol` / `RSSH_PROXY_PROTOCOL`](#--proxy-protocol--rssh_proxy_protocol)
       - [`--webserver` (Depreciated)](#--webserver-depreciated)
       - [`--enable-client-downloads`](#--enable-client-downloads)
       - [`--external_address`](#--external_address)
@@ -59,6 +60,7 @@ tls_key = "server.key"
 listen_address = ":2222"
 external_address = "your.server.com:2222"
 timeout = 50
+proxy_protocol = false
 
 # Features
 enable_client_downloads = true
@@ -127,6 +129,11 @@ TLS certificate path. This option will only try and load the certificate on conn
 
 #### `--tlskey`
 TLS key path. This option will only try and load the certificate on connection. 
+
+#### `--proxy-protocol` / `RSSH_PROXY_PROTOCOL`
+Accept a PROXY protocol v1 or v2 header on incoming connections. When a valid header is present, the source address from the header is used as the connection's remote address, so reverse-SSH clients and console users are reported with their real IP even when the server is behind a reverse proxy. Direct connections without a header continue to use the TCP peer address.
+
+Enable this only when the listen address is reachable solely from trusted proxies or direct clients; a client that can reach the listener directly can assert an arbitrary source address by sending a PROXY header. The option can also be enabled with `proxy_protocol = true` in the config file or `RSSH_PROXY_PROTOCOL=true` in the environment.
 
 #### `--webserver` (Depreciated)
 Please see the [`--enable-client-downloads`](#--enable-client-downloads) option.

@@ -14,6 +14,7 @@ type Config struct {
 	TLS                   bool
 	TLSCert               string `toml:"tls_cert"`
 	TLSKey                string `toml:"tls_key"`
+	ProxyProtocol         bool   `toml:"proxy_protocol"`
 	ListenAddress         string `toml:"listen_address"`
 	ExternalAddress       string `toml:"external_address"`
 	Timeout               int

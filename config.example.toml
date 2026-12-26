@@ -6,6 +6,7 @@ open_proxy = false
 listen_address = ":2222"
 external_address = "your.server.com:2222"
 timeout = 50
+proxy_protocol = false
 
 # TLS Settings
 tls = true
