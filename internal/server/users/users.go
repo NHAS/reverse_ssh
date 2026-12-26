@@ -341,18 +341,15 @@ func ListUsers() (userList []string) {
 }
 
 func DisconnectUser(ServerConnection *ssh.ServerConn) {
-	if ServerConnection != nil {
-		lck.Lock()
-		defer lck.Unlock()
-		defer ServerConnection.Close()
+	if ServerConnection == nil {
+		return
+	}
 
-		details := makeConnectionDetailsString(ServerConnection)
+	details := makeConnectionDetailsString(ServerConnection)
 
-		user, ok := users[ServerConnection.User()]
-		if !ok {
-			return
-		}
-
+	lck.Lock()
+	user, ok := users[ServerConnection.User()]
+	if ok {
 		delete(user.userConnections, details)
 		delete(activeConnections, details)
 
@@ -360,4 +357,7 @@ func DisconnectUser(ServerConnection *ssh.ServerConn) {
 			delete(users, user.username)
 		}
 	}
+	lck.Unlock()
+
+	ServerConnection.Close()
 }
