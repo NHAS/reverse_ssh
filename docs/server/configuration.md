@@ -131,9 +131,14 @@ TLS certificate path. This option will only try and load the certificate on conn
 TLS key path. This option will only try and load the certificate on connection. 
 
 #### `--proxy-protocol` / `RSSH_PROXY_PROTOCOL`
-Accept a PROXY protocol v1 or v2 header on incoming connections. When a valid header is present, the source address from the header is used as the connection's remote address, so reverse-SSH clients and console users are reported with their real IP even when the server is behind a reverse proxy. Direct connections without a header continue to use the TCP peer address.
 
-Enable this only when the listen address is reachable solely from trusted proxies or direct clients; a client that can reach the listener directly can assert an arbitrary source address by sending a PROXY header. The option can also be enabled with `proxy_protocol = true` in the config file or `RSSH_PROXY_PROTOCOL=true` in the environment.
+> **Warning:** This option is dangerous if misconfigured. A client that can reach the listener directly can send a forged PROXY header and pretend to connect from an arbitrary source address, breaking attribution. Only enable it when the listener is protected by a trusted reverse proxy.
+
+Accepts a [PROXY protocol](https://www.haproxy.org/download/2.8/doc/proxy-protocol.txt) v1 or v2 header from the reverse proxy and uses its source address for the connection. Connections without a header keep using the TCP peer address.
+
+Supported reverse proxies include [HAProxy](https://docs.haproxy.org/2.8/configuration.html), [nginx](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html#proxy_protocol), [Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy), and [Envoy](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/listener/proxy_protocol/v3/proxy_protocol.proto). [Traefik](https://doc.traefik.io/traefik/reference/routing-configuration/tcp/serverstransport/) supports PROXY protocol for TCP services, but not for HTTP backends.
+
+Enabled via `--proxy-protocol`, `proxy_protocol = true`, or `RSSH_PROXY_PROTOCOL=true`.
 
 #### `--webserver` (Depreciated)
 Please see the [`--enable-client-downloads`](#--enable-client-downloads) option.

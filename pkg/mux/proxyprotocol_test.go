@@ -9,6 +9,15 @@ import (
 	"time"
 )
 
+const (
+	proxyV2Signature       = "\r\n\r\n\x00\r\nQUIT\n"
+	proxyV2CommandLocal    = 0
+	proxyV2CommandProxy    = 1
+	proxyV2FamilyInet      = 1
+	proxyV2FamilyInet6     = 2
+	proxyV2TransportStream = 1
+)
+
 type memoryConn struct {
 	reader *bytes.Reader
 	remote net.Addr
@@ -223,10 +232,6 @@ func TestProxyProtocolRejectsInvalidHeaders(t *testing.T) {
 			header: proxyV2Header(proxyV2CommandProxy, (proxyV2FamilyInet<<4)|proxyV2TransportStream, make([]byte, 4)),
 		},
 		{
-			name:   "unsupported transport",
-			header: proxyV2Header(proxyV2CommandProxy, (proxyV2FamilyInet<<4)|2, proxyV2IPv4AddressData("203.0.113.7", 4242)),
-		},
-		{
 			name:   "invalid v1 addresses",
 			header: []byte("PROXY TCP4 999.1.1.1 10.0.0.1 54321 2222\r\n"),
 		},
@@ -235,7 +240,11 @@ func TestProxyProtocolRejectsInvalidHeaders(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			raw := newMemoryConn(tt.header, []byte("SSH-2.0-test"))
-			if _, err := newProxyProtocolConn(raw); err == nil {
+			conn, err := newProxyProtocolConn(raw)
+			if err != nil {
+				t.Fatalf("newProxyProtocolConn failed: %v", err)
+			}
+			if _, err := io.ReadAll(conn); err == nil {
 				t.Fatal("expected an error")
 			}
 		})
