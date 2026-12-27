@@ -332,6 +332,19 @@ func (s *Settings) SetNTLMProxyCreds(creds string) error {
 	return err
 }
 
+func withHandshakeDeadline(conn net.Conn, timeout time.Duration, fn func() error) error {
+	if timeout > 0 {
+		if err := conn.SetDeadline(time.Now().Add(timeout)); err != nil {
+			return err
+		}
+		defer func() {
+			_ = conn.SetDeadline(time.Time{})
+		}()
+	}
+
+	return fn()
+}
+
 func Run(settings *Settings) {
 
 	sshPriv, sysinfoError := keys.GetPrivateKey()
@@ -448,8 +461,9 @@ func Run(settings *Settings) {
 					InsecureSkipVerify: true,
 					ServerName:         sniServerName,
 				})
-				err = clientTlsConn.Handshake()
+				err = withHandshakeDeadline(conn, settings.ConnectTimeout, clientTlsConn.Handshake)
 				if err != nil {
+					conn.Close()
 					log.Printf("Unable to connect TLS: %s\n", err)
 					<-time.After(10 * time.Second)
 					continue
@@ -468,8 +482,13 @@ func Run(settings *Settings) {
 					continue
 				}
 
-				wsConn, err := websocket.NewClient(c, conn)
+				var wsConn *websocket.Conn
+				err = withHandshakeDeadline(conn, settings.ConnectTimeout, func() error {
+					wsConn, err = websocket.NewClient(c, conn)
+					return err
+				})
 				if err != nil {
+					conn.Close()
 					log.Printf("Unable to connect WS: %s\n", err)
 					<-time.After(10 * time.Second)
 					continue
