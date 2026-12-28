@@ -136,7 +136,7 @@ TLS key path. This option will only try and load the certificate on connection.
 
 Accepts a [PROXY protocol](https://www.haproxy.org/download/2.8/doc/proxy-protocol.txt) v1 or v2 header from the reverse proxy and uses its source address for the connection. Connections without a header keep using the TCP peer address.
 
-Supported reverse proxies include [HAProxy](https://docs.haproxy.org/2.8/configuration.html), [nginx](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html#proxy_protocol), [Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy), and [Envoy](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/listener/proxy_protocol/v3/proxy_protocol.proto). [Traefik](https://doc.traefik.io/traefik/reference/routing-configuration/tcp/serverstransport/) supports PROXY protocol for TCP services, but not for HTTP backends.
+See [PROXY protocol configuration examples](./proxy-protocol.md) for HAProxy, nginx, Caddy, Envoy and Traefik configurations.
 
 Enabled via `--proxy-protocol`, `proxy_protocol = true`, or `RSSH_PROXY_PROTOCOL=true`.
 
