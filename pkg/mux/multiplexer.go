@@ -35,6 +35,8 @@ type MultiplexerConfig struct {
 	TLSCertPath string
 	TLSKeyPath  string
 
+	ProxyProtocol bool
+
 	TcpKeepAlive int
 
 	PollingAuthChecker func(key string, addr net.Addr) bool
@@ -130,14 +132,24 @@ func (m *Multiplexer) StartListener(network, address string) error {
 				continue
 
 			}
-			go func() {
+			go func(conn net.Conn) {
+				if m.config.ProxyProtocol {
+					proxyConn, err := newProxyProtocolConn(conn)
+					if err != nil {
+						log.Printf("PROXY protocol error from %s: %v", conn.RemoteAddr(), err)
+						conn.Close()
+						return
+					}
+					conn = proxyConn
+				}
+
 				select {
 				case m.newConnections <- conn:
 				case <-time.After(2 * time.Second):
 					log.Println("Accepting new connection timed out")
 					conn.Close()
 				}
-			}()
+			}(conn)
 		}
 
 	}(listener)

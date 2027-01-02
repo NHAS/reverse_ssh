@@ -18,6 +18,7 @@ func clearEnv(t *testing.T) {
 	t.Helper()
 	t.Setenv("RSSH_LOG_LEVEL", "")
 	t.Setenv("RSSH_CONSOLE_LABEL", "")
+	t.Setenv("RSSH_PROXY_PROTOCOL", "")
 }
 
 func restoreLabel(t *testing.T) {
@@ -295,6 +296,70 @@ func TestParseBooleanFlags(t *testing.T) {
 	if !cfg.EnableClientDownloads {
 		t.Error("EnableClientDownloads not set")
 	}
+}
+
+func TestParseProxyProtocol(t *testing.T) {
+	t.Run("default false", func(t *testing.T) {
+		clearEnv(t)
+		restoreLabel(t)
+		cfg, _, err := parse(newArgs("127.0.0.1:3232"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if cfg.ProxyProtocol {
+			t.Error("ProxyProtocol should default to false")
+		}
+	})
+
+	t.Run("cli flag", func(t *testing.T) {
+		clearEnv(t)
+		restoreLabel(t)
+		cfg, _, err := parse(newArgs("--proxy-protocol", "127.0.0.1:3232"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !cfg.ProxyProtocol {
+			t.Error("--proxy-protocol should enable ProxyProtocol")
+		}
+	})
+
+	t.Run("environment", func(t *testing.T) {
+		clearEnv(t)
+		restoreLabel(t)
+		t.Setenv("RSSH_PROXY_PROTOCOL", "true")
+		cfg, _, err := parse(newArgs("127.0.0.1:3232"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !cfg.ProxyProtocol {
+			t.Error("RSSH_PROXY_PROTOCOL=true should enable ProxyProtocol")
+		}
+	})
+
+	t.Run("invalid environment", func(t *testing.T) {
+		clearEnv(t)
+		restoreLabel(t)
+		t.Setenv("RSSH_PROXY_PROTOCOL", "probably")
+		if _, _, err := parse(newArgs("127.0.0.1:3232")); err == nil {
+			t.Fatal("expected an error for invalid RSSH_PROXY_PROTOCOL")
+		}
+	})
+
+	t.Run("config file", func(t *testing.T) {
+		clearEnv(t)
+		restoreLabel(t)
+		configPath := filepath.Join(t.TempDir(), "config.toml")
+		if err := os.WriteFile(configPath, []byte("proxy_protocol = true\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		cfg, _, err := parse(newArgs("--config", configPath, "127.0.0.1:3232"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if !cfg.ProxyProtocol {
+			t.Error("proxy_protocol = true in config should enable ProxyProtocol")
+		}
+	})
 }
 
 func TestParseDeprecatedWebserverFlag(t *testing.T) {

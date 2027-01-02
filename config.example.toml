@@ -7,6 +7,10 @@ listen_address = ":2222"
 external_address = "your.server.com:2222"
 timeout = 50
 
+# WARNING: Only enable behind a trusted proxy. Clients that can reach the
+# listener directly can forge a PROXY header and spoof their source address.
+proxy_protocol = false
+
 # TLS Settings
 tls = true
 tls_cert = "server.crt"

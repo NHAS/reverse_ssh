@@ -14,6 +14,7 @@
       - [`--tls`](#--tls)
       - [`--tlscert`](#--tlscert)
       - [`--tlskey`](#--tlskey)
+      - [`--proxy-protocol` / `RSSH_PROXY_PROTOCOL`](#--proxy-protocol--rssh_proxy_protocol)
       - [`--webserver` (Depreciated)](#--webserver-depreciated)
       - [`--enable-client-downloads`](#--enable-client-downloads)
       - [`--external_address`](#--external_address)
@@ -59,6 +60,7 @@ tls_key = "server.key"
 listen_address = ":2222"
 external_address = "your.server.com:2222"
 timeout = 50
+proxy_protocol = false
 
 # Features
 enable_client_downloads = true
@@ -127,6 +129,16 @@ TLS certificate path. This option will only try and load the certificate on conn
 
 #### `--tlskey`
 TLS key path. This option will only try and load the certificate on connection. 
+
+#### `--proxy-protocol` / `RSSH_PROXY_PROTOCOL`
+
+> **Warning:** This option is dangerous if misconfigured. A client that can reach the listener directly can send a forged PROXY header and pretend to connect from an arbitrary source address, breaking attribution. Only enable it when the listener is protected by a trusted reverse proxy.
+
+Accepts a [PROXY protocol](https://www.haproxy.org/download/2.8/doc/proxy-protocol.txt) v1 or v2 header from the reverse proxy and uses its source address for the connection. Connections without a header keep using the TCP peer address.
+
+See [PROXY protocol configuration examples](./proxy-protocol.md) for HAProxy, nginx, Caddy, Envoy and Traefik configurations.
+
+Enabled via `--proxy-protocol`, `proxy_protocol = true`, or `RSSH_PROXY_PROTOCOL=true`.
 
 #### `--webserver` (Depreciated)
 Please see the [`--enable-client-downloads`](#--enable-client-downloads) option.

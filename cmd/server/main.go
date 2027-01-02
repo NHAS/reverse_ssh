@@ -30,6 +30,7 @@ func printHelp() {
 	fmt.Println("\t--tls\t\t\tEnable TLS on socket (ssh/http over TLS)")
 	fmt.Println("\t--tlscert\t\tTLS certificate path")
 	fmt.Println("\t--tlskey\t\tTLS key path")
+	fmt.Println("\t--proxy-protocol\tAccept PROXY protocol v1/v2 headers on incoming connections")
 	fmt.Println("\t--webserver\t\t(Depreciated) Enable webserver on the listen_address port")
 	fmt.Println("\t--enable-client-downloads\t\tEnable webserver and raw TCP to download clients")
 	fmt.Println("\t--external_address\tIf the external IP and port of the RSSH server is different from the listening address, set that here")
@@ -53,6 +54,7 @@ func parse(args []string) (config.Config, bool, error) {
 		"tls":                     true,
 		"tlscert":                 true,
 		"tlskey":                  true,
+		"proxy-protocol":          true,
 		"external_address":        true,
 		"fingerprint":             true,
 		"webserver":               true, // deprecated
@@ -176,6 +178,16 @@ func parse(args []string) (config.Config, bool, error) {
 
 	if options.IsSet("openproxy") {
 		cfg.OpenProxy = true
+	}
+
+	if options.IsSet("proxy-protocol") {
+		cfg.ProxyProtocol = true
+	} else if proxyProtocolEnv, ok := os.LookupEnv("RSSH_PROXY_PROTOCOL"); ok && strings.TrimSpace(proxyProtocolEnv) != "" {
+		enabled, err := strconv.ParseBool(strings.TrimSpace(proxyProtocolEnv))
+		if err != nil {
+			return config.Config{}, false, fmt.Errorf("Unable to parse RSSH_PROXY_PROTOCOL %q: %w", proxyProtocolEnv, err)
+		}
+		cfg.ProxyProtocol = enabled
 	}
 
 	potentialConsoleLabel, err := options.GetArgString("console-label")
